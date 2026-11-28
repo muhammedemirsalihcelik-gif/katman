@@ -22,13 +22,26 @@ nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-weight:600}
 nav a:hover{color:var(--ink)}
 .btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:13px 20px;font:700 16px Figtree,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;padding:4px 0;color:var(--muted);font:600 14px Figtree,sans-serif;text-decoration:underline;cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:28px 0 56px}
 .hero h1{font-size:clamp(36px,6vw,64px);font-weight:800;letter-spacing:-.03em}
 .hero p{color:var(--muted);font-size:18px;max-width:46ch;margin:16px 0 24px}
 .studio{background:var(--panel);border:2px solid var(--ink);border-radius:18px;padding:18px;box-shadow:8px 8px 0 var(--ink)}
-.stage{background:var(--bg);border-radius:12px;display:flex;justify-content:center}
-.stage svg{width:100%;max-width:340px;height:auto}
+.stage{position:relative;background:var(--bg);border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:46px 8px 10px;perspective:900px;user-select:none;-webkit-user-select:none}
+.stage svg{width:100%;max-width:340px;height:auto;display:block}
+.stage.has-art{touch-action:none}
+#art{cursor:grab;outline:none}
+#art:focus-visible+#artFrame{stroke:var(--ink);stroke-width:2.5}
+.dragging #art{cursor:grabbing}
+.sides{position:absolute;top:10px;left:10px;display:flex;gap:4px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:3px}
+.sides button{border:0;background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13px Figtree,sans-serif;cursor:pointer}
+.sides button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.sides button .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+.hint{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+#svgWrap{width:100%;display:flex;justify-content:center}
+@media (prefers-reduced-motion:no-preference){.stage svg.turn{animation:turn .45s ease-out}}
+@keyframes turn{from{transform:rotateY(-90deg)}to{transform:rotateY(0)}}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .row>label{font-weight:600;font-size:14px;color:var(--muted);min-width:78px}
 .tab{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font:600 14px Figtree,sans-serif;cursor:pointer}
@@ -46,6 +59,7 @@ nav a:hover{color:var(--ink)}
 input[type=range]{flex:1;accent-color:var(--accent)}
 .order{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px dashed var(--line);padding-top:12px;font-weight:600}
 .order b{font:800 24px "Bricolage Grotesque",sans-serif;display:block}
+.order small{display:block;color:var(--muted);font-weight:400;font-size:13px}
 section{padding:48px 0;border-top:2px solid var(--line)}
 section h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;margin-bottom:22px}
 .it{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
@@ -68,23 +82,30 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 <div class="hero" id="studyo">
 <div>
 <h1>Tasarımını yükle, biz basıp kapına getirelim.</h1>
-<p>Hazır tasarımını PNG olarak gönder, ürünü seç. Basımı ve kargoyu biz hallederiz.</p>
+<p>Hazır tasarımını PNG olarak gönder, ürünü ve rengini seç. Önüne, arkasına ya da iki yüzüne birden basarız.</p>
 <a class="btn" href="#urunler">Ürünlere göz at</a>
 </div>
 
 <div class="studio" aria-label="Tasarım yükleme">
-<div class="stage" id="stage" role="img" aria-label="Ürün önizlemesi"></div>
+<div class="stage" id="stage">
+<div id="svgWrap" role="img" aria-label="Ürün önizlemesi"></div>
+<div class="sides" role="group" aria-label="Baskı yüzü">
+<button data-s="on" aria-pressed="true">Ön<span class="dot" hidden></span></button>
+<button data-s="arka" aria-pressed="false">Arka<span class="dot" hidden></span></button>
+</div>
+<p class="hint" id="hint" hidden>Tasarımı sürükleyerek taşı</p>
+</div>
 <div class="row"><label>Ürün</label>
 <button class="tab" data-p="tee" aria-pressed="true">Tişört</button>
 <button class="tab" data-p="mug" aria-pressed="false">Kupa</button>
 <button class="tab" data-p="tote" aria-pressed="false">Çanta</button></div>
 <div class="row"><label>Renk</label><span id="cols" style="display:flex;gap:8px;flex-wrap:wrap"></span><span id="cname"></span></div>
 <div class="row" style="position:relative">
-<label class="drop" id="drop"><span id="dropTxt">Tasarımını seç ya da buraya sürükle</span><small>PNG, şeffaf arka plan önerilir, en fazla 20 MB</small><input type="file" id="file" accept="image/png"></label>
+<label class="drop" id="drop"><span id="dropTxt"></span><small>PNG, şeffaf arka plan önerilir, en fazla 20 MB</small><input type="file" id="file" accept="image/png"></label>
 <p class="err" id="err" role="alert"></p>
 </div>
-<div class="row"><label for="sz">Baskı boyutu</label><input type="range" id="sz" min="40" max="100" value="75"></div>
-<div class="order"><span>Fiyat<b id="price">0 ₺</b></span><button class="btn" id="orderBtn" disabled>Sipariş ver</button></div>
+<div class="row" id="artTools" hidden><label for="sz">Baskı boyutu</label><input type="range" id="sz" min="30" max="100" value="75"><button class="link" id="center">Ortala</button><button class="link" id="remove">Kaldır</button></div>
+<div class="order"><span>Fiyat<b id="price">0 ₺</b><small id="pnote"></small></span><button class="btn" id="orderBtn" disabled>Sipariş ver</button></div>
 </div>
 </div>
 
@@ -97,7 +118,7 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 <h2>Üç adımda siparişini ver</h2>
 <div class="steps">
 <div><h3>Ürünü seç</h3><p>Tişört, kupa ya da çantayı seç, sonra rengini belirle.</p></div>
-<div><h3>Tasarımını yükle</h3><p>Hazır tasarımını PNG olarak yükle ve ürün üzerinde nasıl duracağını gör.</p></div>
+<div><h3>Tasarımını yerleştir</h3><p>PNG dosyanı ön ya da arka yüze yükle, sürükleyerek yerini ve boyutunu ayarla.</p></div>
 <div><h3>Biz basıp gönderelim</h3><p>Tasarımını basar, paketler ve kapına kadar göndeririz.</p></div>
 </div>
 </section>
@@ -107,42 +128,88 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 
 <script>
 const C={siyah:["Siyah","#1B1B1F"],beyaz:["Beyaz","#FFFFFF"],kirmizi:["Kırmızı","#D62828"],turuncu:["Turuncu","#F77F00"],mor:["Mor","#6A4C93"],kahve:["Kahverengi","#7B4B2A"]};
-const P={tee:{n:"Tişört",price:450,box:[100,85,100,120],c:["siyah","beyaz","kirmizi","turuncu","mor"]},mug:{n:"Kupa",price:300,box:[80,90,110,120],c:["siyah","beyaz"]},tote:{n:"Bez çanta",price:280,box:[85,120,130,130],c:["siyah","beyaz","kahve"]}};
-const S={p:"tee",c:"beyaz",img:null,sz:75};
+const SIDE_EXTRA=100;
+const P={
+tee:{n:"Tişört",price:450,c:["siyah","beyaz","kirmizi","turuncu","mor"],box:{on:[100,85,100,130],arka:[95,65,110,160]}},
+mug:{n:"Kupa",price:300,c:["siyah","beyaz"],box:{on:[78,80,114,140],arka:[108,80,114,140]}},
+tote:{n:"Bez çanta",price:280,c:["siyah","beyaz","kahve"],box:{on:[80,115,140,140],arka:[80,115,140,140]}}};
+const blank=()=>({img:null,name:"",sz:75,dx:0,dy:0});
+const S={p:"tee",c:"beyaz",side:"on",art:{on:blank(),arka:blank()}};
 const $=id=>document.getElementById(id);
-function draw(){
-const p=P[S.p];if(!p.c.includes(S.c))S.c="beyaz";const col=C[S.c][1],o=`fill='${col}' stroke='#8794B3' stroke-width='3'`;
-let shape="";
-if(S.p==="tee")shape=`<path d='M95 30 L55 50 L20 100 L55 120 L75 100 L75 270 L225 270 L225 100 L245 120 L280 100 L245 50 L205 30 Q150 70 95 30 Z' ${o} stroke-linejoin='round'/>`;
-if(S.p==="mug")shape=`<path d='M210 95 h28 a32 32 0 0 1 0 84 h-28' fill='none' stroke='${col==="#FFFFFF"?"#8794B3":col}' stroke-width='14'/><rect x='60' y='60' width='150' height='180' rx='14' ${o}/>`;
-if(S.p==="tote")shape=`<path d='M105 95 C105 15 195 15 195 95' fill='none' stroke='${col==="#FFFFFF"?"#8794B3":col}' stroke-width='10'/><rect x='55' y='95' width='190' height='180' rx='6' ${o}/>`;
-const [x,y,w,h]=p.box,k=S.sz/100,bw=w*k,bh=h*k,bx=x+(w-bw)/2;
-const art=S.img?`<image href='${S.img}' x='${bx}' y='${y}' width='${bw}' height='${bh}' preserveAspectRatio='xMidYMin meet'/>`
-:`<rect x='${bx}' y='${y}' width='${bw}' height='${bh}' fill='none' stroke='#8794B3' stroke-dasharray='6 5' rx='6'/><text x='${x+w/2}' y='${y+bh/2+5}' text-anchor='middle' font-family='Figtree,sans-serif' font-size='13' fill='#8794B3'>Baskı alanı</text>`;
-$("stage").innerHTML=`<svg viewBox='0 0 300 300'>${shape}${art}</svg>`;
+const stage=$("stage");
+
+function shape(col){
+const o=`fill='${col}' stroke='#8794B3' stroke-width='3' stroke-linejoin='round'`,hc=col==="#FFFFFF"?"#8794B3":col,f=S.side==="on";
+if(S.p==="tee")return f
+?`<path d='M95 30 L55 50 L20 100 L55 120 L75 100 L75 270 L225 270 L225 100 L245 120 L280 100 L245 50 L205 30 Q150 70 95 30 Z' ${o}/>`
+:`<path d='M95 30 L55 50 L20 100 L55 120 L75 100 L75 270 L225 270 L225 100 L245 120 L280 100 L245 50 L205 30 Q150 44 95 30 Z' ${o}/><path d='M110 34 Q150 46 190 34' fill='none' stroke='#8794B3' stroke-width='2' opacity='.6'/>`;
+if(S.p==="mug")return f
+?`<path d='M210 95 h28 a32 32 0 0 1 0 84 h-28' fill='none' stroke='${hc}' stroke-width='14'/><rect x='60' y='60' width='150' height='180' rx='14' ${o}/>`
+:`<path d='M90 95 h-28 a32 32 0 0 0 0 84 h28' fill='none' stroke='${hc}' stroke-width='14'/><rect x='90' y='60' width='150' height='180' rx='14' ${o}/>`;
+return `<path d='M105 95 C105 15 195 15 195 95' fill='none' stroke='${hc}' stroke-width='10'/><rect x='55' y='95' width='190' height='180' rx='6' ${o}/>`;
+}
+function geom(){
+const [x,y,w,h]=P[S.p].box[S.side],a=S.art[S.side],k=a.sz/100,bw=w*k,bh=h*k;
+const mx=(w-bw)/2;a.dx=Math.max(-mx,Math.min(mx,a.dx));a.dy=Math.max(0,Math.min(h-bh,a.dy));
+return {x,y,w,h,bw,bh,bx:x+mx+a.dx,by:y+a.dy};
+}
+function draw(turn){
+const p=P[S.p];if(!p.c.includes(S.c))S.c="beyaz";
+const col=C[S.c][1],a=S.art[S.side],g=geom(),dark=S.c!=="beyaz";
+const frameCol=dark?"#FFFFFF":"#8794B3";
+let art;
+if(a.img){
+art=`<rect x='${g.x}' y='${g.y}' width='${g.w}' height='${g.h}' fill='none' stroke='${frameCol}' stroke-dasharray='4 5' opacity='.45' rx='4'/>`+
+`<image id='art' tabindex='0' aria-label='Tasarım. Ok tuşlarıyla taşıyabilirsin.' href='${a.img}' x='${g.bx}' y='${g.by}' width='${g.bw}' height='${g.bh}' preserveAspectRatio='xMidYMin meet'/>`+
+`<rect id='artFrame' x='${g.bx}' y='${g.by}' width='${g.bw}' height='${g.bh}' fill='none' stroke='none' pointer-events='none'/>`;
+}else{
+art=`<rect x='${g.x}' y='${g.y}' width='${g.w}' height='${g.h}' fill='none' stroke='${frameCol}' stroke-dasharray='6 5' rx='6' opacity='.8'/><text x='${g.x+g.w/2}' y='${g.y+g.h/2+5}' text-anchor='middle' font-family='Figtree,sans-serif' font-size='13' fill='${frameCol}'>${S.side==="on"?"Ön":"Arka"} baskı alanı</text>`;
+}
+$("svgWrap").innerHTML=`<svg viewBox='0 0 300 300'${turn?" class='turn'":""}>${shape(col)}${art}</svg>`;
+stage.classList.toggle("has-art",!!a.img);
 document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.p));
-$("price").textContent=p.price+" ₺";
+document.querySelectorAll(".sides button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.s===S.side);b.querySelector(".dot").hidden=!S.art[b.dataset.s].img});
 $("cols").innerHTML="";p.c.forEach(k=>{const b=document.createElement("button");b.className="sw";b.style.background=C[k][1];b.setAttribute("aria-label",C[k][0]);b.title=C[k][0];b.setAttribute("aria-pressed",S.c===k);b.onclick=()=>{S.c=k;draw()};$("cols").appendChild(b)});
 $("cname").textContent=C[S.c][0];
-$("orderBtn").disabled=!S.img;
-$("stage").setAttribute("aria-label",C[S.c][0]+" "+p.n.toLowerCase()+" önizlemesi"+(S.img?", tasarım yüklendi":", tasarım bekleniyor"));
+const sn=S.side==="on"?"Ön":"Arka";
+$("dropTxt").textContent=a.img?`${sn} yüz: ${a.name}. Değiştirmek için tıkla.`:`${sn} yüz için tasarımını seç ya da buraya sürükle`;
+$("artTools").hidden=!a.img;$("sz").value=a.sz;$("hint").hidden=!a.img;
+const on=!!S.art.on.img,ar=!!S.art.arka.img,both=on&&ar;
+$("price").textContent=(p.price+(both?SIDE_EXTRA:0))+" ₺";
+$("pnote").textContent=both?`Ön + arka baskı (+${SIDE_EXTRA} ₺)`:on?"Ön baskı":ar?"Arka baskı":"Tasarım yüklenmedi";
+$("orderBtn").disabled=!(on||ar);
+$("svgWrap").setAttribute("aria-label",`${C[S.c][0]} ${p.n.toLowerCase()}, ${sn.toLowerCase()} yüz önizlemesi`+(a.img?", tasarım yerleştirildi":""));
 }
+function place(){const el=document.getElementById("art"),fr=document.getElementById("artFrame");if(!el)return;const g=geom();for(const e of [el,fr]){e.setAttribute("x",g.bx);e.setAttribute("y",g.by);e.setAttribute("width",g.bw);e.setAttribute("height",g.bh)}}
+function setSide(s){if(s===S.side)return;S.side=s;draw(true)}
 function load(f){
 $("err").textContent="";
 if(!f)return;
 if(f.type!=="image/png"){$("err").textContent="Sadece PNG dosyası yükleyebilirsin.";return}
 if(f.size>20*1024*1024){$("err").textContent="Dosya 20 MB'tan büyük. Daha küçük bir PNG yükle.";return}
-const r=new FileReader();r.onload=()=>{S.img=r.result;$("dropTxt").textContent=f.name+" yüklendi. Değiştirmek için tıkla.";draw()};r.readAsDataURL(f);
+const r=new FileReader();r.onload=()=>{S.art[S.side]={img:r.result,name:f.name,sz:75,dx:0,dy:0};draw()};r.readAsDataURL(f);
 }
-$("file").onchange=e=>load(e.target.files[0]);
+// sürükleme
+let drag=null;
+function svgPt(e){const svg=stage.querySelector("svg"),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+stage.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest("#art"))return;e.preventDefault();const p=svgPt(e),a=S.art[S.side];drag={x:p.x,y:p.y,dx:a.dx,dy:a.dy};stage.setPointerCapture(e.pointerId);stage.classList.add("dragging")});
+stage.addEventListener("pointermove",e=>{if(!drag)return;const p=svgPt(e),a=S.art[S.side];a.dx=drag.dx+(p.x-drag.x);a.dy=drag.dy+(p.y-drag.y);place()});
+const end=()=>{drag=null;stage.classList.remove("dragging")};
+stage.addEventListener("pointerup",end);stage.addEventListener("pointercancel",end);
+stage.addEventListener("keydown",e=>{if(e.target.id!=="art")return;const a=S.art[S.side],st=e.shiftKey?10:3,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!m)return;e.preventDefault();a.dx+=m[0];a.dy+=m[1];place()});
+// kontroller
+$("file").onchange=e=>{load(e.target.files[0]);e.target.value=""};
 const d=$("drop");
 d.ondragover=e=>{e.preventDefault();d.classList.add("over")};
 d.ondragleave=()=>d.classList.remove("over");
 d.ondrop=e=>{e.preventDefault();d.classList.remove("over");load(e.dataTransfer.files[0])};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.p=b.dataset.p;draw()});
-$("sz").oninput=e=>{S.sz=+e.target.value;draw()};
+document.querySelectorAll(".sides button").forEach(b=>b.onclick=()=>setSide(b.dataset.s));
+$("sz").oninput=e=>{S.art[S.side].sz=+e.target.value;place()};
+$("center").onclick=()=>{const a=S.art[S.side];a.dx=0;a.dy=0;place()};
+$("remove").onclick=()=>{S.art[S.side]=blank();draw()};
 $("orderBtn").onclick=()=>{$("err").textContent="Sipariş alma henüz açık değil. Bu bir önizleme sürümü."};
-const CAT=[["Unisex tişört","Pamuklu, 5 renk, S–3XL",450],["Seramik kupa","325 ml, siyah ve beyaz",300],["Bez çanta","Organik pamuk, 3 renk",280],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",750],["Poster","A3 ve A2, mat kağıt",200],["Telefon kılıfı","Şeffaf, birçok model",320]];
+const CAT=[["Unisex tişört","Pamuklu, 5 renk, ön ve arka baskı",450],["Seramik kupa","325 ml, siyah ve beyaz, iki yüze baskı",300],["Bez çanta","Organik pamuk, 3 renk, iki yüze baskı",280],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",750],["Poster","A3 ve A2, mat kağıt",200],["Telefon kılıfı","Şeffaf, birçok model",320]];
 $("cat").innerHTML=CAT.map(c=>`<div class='it'><b>${c[0]}</b><span>${c[1]}</span><em>${c[2]} ₺</em></div>`).join("");
 draw();
 </script>
