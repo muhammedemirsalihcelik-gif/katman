@@ -74,6 +74,28 @@ section h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;
 .steps h3{font-size:22px;margin-bottom:6px}
 .steps p{margin:0;color:var(--muted)}
 footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px solid var(--line)}
+dialog#orderDlg{border:2px solid var(--ink);border-radius:16px;padding:0;max-width:540px;width:calc(100% - 32px);max-height:calc(100% - 32px);background:var(--panel);color:var(--ink);box-shadow:8px 8px 0 var(--ink)}
+dialog::backdrop{background:rgba(20,33,61,.5)}
+.dlg{padding:20px}
+.dlg h2{font-size:26px;margin-bottom:4px}
+.sum{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:14px;margin:12px 0 4px}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.sum div span:first-child{color:var(--muted)}
+.sum .tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-weight:700;font-size:16px}
+.f{display:grid;gap:4px;margin-top:10px}
+.f label{font-weight:600;font-size:14px}
+.f input,.f textarea{border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);font:400 16px Figtree,sans-serif;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:14px}
+.chk input{margin-top:3px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.small{font-size:13px;color:var(--muted);margin:10px 0 0}
+.dlg-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.dpi{font-size:14px;font-weight:600;margin:10px 0 0;padding:8px 12px;border-radius:8px;width:100%}
+.dpi.ok{background:#E3F4EF;color:#1F6B5E}
+.dpi.bad{background:#FDECEA;color:#A93226}
+.toast{background:#1F7A6E;color:#fff;padding:14px 16px;border-radius:12px;font-weight:600;margin:4px 0 8px}
+@media (max-width:480px){.two{grid-template-columns:1fr}}
 @media (max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr}nav a:not(.keep){display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -81,6 +103,7 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 <body>
 <div class="wrap">
 <header><div class="logo"><i></i>Katman</div><nav><a href="#urunler">Ürünler</a><a href="#nasil">Nasıl çalışır</a><a class="keep" href="#studyo">Tasarım yükle</a></nav></header>
+<div id="toast" class="toast" role="status" hidden></div>
 
 <div class="hero" id="studyo">
 <div>
@@ -108,11 +131,11 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 <div class="row"><label>Yaka</label><span id="necks" class="chips" role="group" aria-label="Yaka"></span></div>
 </div>
 <div class="row" style="position:relative">
-<label class="drop" id="drop"><span id="dropTxt"></span><small>PNG, şeffaf arka plan önerilir, en fazla 20 MB</small><input type="file" id="file" accept="image/png"></label>
+<label class="drop" id="drop"><span id="dropTxt"></span><small>PNG, en az 300 DPI, şeffaf arka plan önerilir</small><input type="file" id="file" accept="image/png"></label>
 <p class="err" id="err" role="alert"></p>
 </div>
 <div id="artTools" hidden>
-<div class="row"><label for="sz">Baskı boyutu</label><input type="range" id="sz" min="30" max="100" value="75"></div>
+<div class="row"><label for="sz">Baskı boyutu</label><input type="range" id="sz" min="30" max="100" value="75"><p class="dpi" id="dpi" role="status" hidden></p></div>
 <div class="row"><label>Konum</label><span class="nudge" role="group" aria-label="Tasarımı kaydır"><button data-m="-1,0" aria-label="Sola">←</button><button data-m="0,-1" aria-label="Yukarı">↑</button><button data-m="0,1" aria-label="Aşağı">↓</button><button data-m="1,0" aria-label="Sağa">→</button></span><button class="link" id="center">Ortala</button><button class="link" id="remove">Kaldır</button></div>
 </div>
 <div class="order"><span>Fiyat<b id="price">0 ₺</b><small id="pnote"></small></span><button class="btn" id="orderBtn" disabled>Sipariş ver</button></div>
@@ -136,6 +159,33 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 <footer>Katman bir örnek tasarımdır. Gösterilen fiyatlar yer tutucudur.</footer>
 </div>
 
+<dialog id="orderDlg" aria-labelledby="dlgT">
+<form class="dlg" id="orderForm" method="POST" action="https://formsubmit.co/halilmorkooc75@gmail.com" enctype="multipart/form-data">
+<h2 id="dlgT">Siparişi tamamla</h2>
+<div class="sum" id="sum"></div>
+<div class="f"><label for="oName">Ad soyad</label><input id="oName" name="Ad soyad" required autocomplete="name"></div>
+<div class="two">
+<div class="f"><label for="oTel">Telefon</label><input id="oTel" name="Telefon" type="tel" required autocomplete="tel" inputmode="tel"></div>
+<div class="f"><label for="oMail">E-posta</label><input id="oMail" name="email" type="email" required autocomplete="email"></div>
+</div>
+<div class="f"><label for="oAddr">Teslimat adresi</label><textarea id="oAddr" name="Adres" rows="3" required autocomplete="street-address"></textarea></div>
+<div class="two">
+<div class="f"><label for="oCity">İl / ilçe</label><input id="oCity" name="Il ve ilce" required></div>
+<div class="f"><label for="oQty">Adet</label><input id="oQty" name="Adet" type="number" min="1" max="500" value="1" required inputmode="numeric"></div>
+</div>
+<div class="f" id="linkBox" hidden><label for="oLink">Tasarım dosyası bağlantısı</label><p class="small" style="margin:0 0 4px">Baskı dosyan e-postayla gönderilemeyecek kadar büyük (5 MB üstü). WeTransfer ya da Google Drive'a yükleyip bağlantısını buraya yapıştır.</p><input id="oLink" name="Dosya baglantisi" type="url" placeholder="https://"></div>
+<div class="f"><label for="oNote">Not (isteğe bağlı)</label><textarea id="oNote" name="Not" rows="2"></textarea></div>
+<label class="chk"><input type="checkbox" id="oOk" required><span>Bilgilerimin bu siparişin hazırlanması ve teslimi için kullanılmasını kabul ediyorum.</span></label>
+<p class="small">Siparişin bize ulaşınca ödeme ve onay için seninle iletişime geçeceğiz.</p>
+<p class="err" id="oErr" role="alert"></p>
+<div id="oHidden"></div>
+<input type="file" name="On tasarim" id="fOn" hidden>
+<input type="file" name="Arka tasarim" id="fArka" hidden>
+<input type="file" name="Onizleme" id="fPrev" multiple hidden>
+<div class="dlg-actions"><button type="button" class="btn ghost" id="oCancel">Vazgeç</button><button class="btn" type="submit" id="oSend">Siparişi gönder</button></div>
+</form>
+</dialog>
+
 <script>
 setTimeout(()=>{if(!window.__3dok){const l=document.getElementById("loading");if(l)l.textContent="3D önizleme yüklenemedi. Bağlantını kontrol edip sayfayı yenile."}},12000);
 </script>
@@ -145,7 +195,10 @@ import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 
 const $=id=>document.getElementById(id);
 const C={siyah:["Siyah","#1B1B1F"],beyaz:["Beyaz","#FFFFFF"],kirmizi:["Kırmızı","#D62828"],turuncu:["Turuncu","#F77F00"],mor:["Mor","#6A4C93"],kahve:["Kahverengi","#7B4B2A"]};
-const SIDE_EXTRA=100;
+const SIDE_EXTRA=100,MAX_BYTES=5*1024*1024,MAX_UPLOAD=50*1024*1024,MIN_DPI=300;
+// baskı alanlarının gerçek ölçüleri (cm, genişlik × yükseklik)
+const CM={tee:{on:[30,39],arka:[30,44]},mug:{on:[9,9],arka:[9,9]},tote:{on:[30,30],arka:[30,30]}};
+let guides=true;
 const blank=()=>({el:null,name:"",sz:75,dx:0,dy:0});
 const SIZES=["XS","S","M","L","XL","XXL","XXXL"],SIZE_STEP=5;
 const NECKS={bisiklet:["Bisiklet yaka",0],v:["V yaka",10]};
@@ -154,7 +207,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- sahne ----------
 const view=$("view3d");
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
@@ -177,7 +230,7 @@ function paintSide(ctx,side,box,unit){
 const a=S.art[side],light=S.c==="beyaz",line=light?"rgba(135,148,179,.9)":"rgba(255,255,255,.55)";
 let rect=null;
 if(a.el){rect=placeArt(a,box);ctx.drawImage(a.el,rect.x,rect.y,rect.w,rect.h)}
-if(side===S.side||!a.el){
+if(guides&&(side===S.side||!a.el)){
 ctx.save();ctx.setLineDash([6*unit,5*unit]);ctx.lineWidth=1.5*unit;ctx.strokeStyle=line;ctx.globalAlpha=a.el?.5:1;
 ctx.strokeRect(box[0],box[1],box[2],box[3]);ctx.restore();
 if(!a.el&&side===S.side){ctx.fillStyle=line;ctx.font=`600 ${12*unit}px Figtree, sans-serif`;ctx.textAlign="center";ctx.fillText(side==="on"?"Ön baskı alanı":"Arka baskı alanı",box[0]+box[2]/2,box[1]+box[3]/2)}
@@ -188,10 +241,11 @@ const fabric=(o={})=>new THREE.MeshStandardMaterial({roughness:.9,metalness:0,..
 
 function shade(col,f){const c=new THREE.Color(col);return "#"+(col==="#FFFFFF"?c.multiplyScalar(.86):c.multiplyScalar(f)).getHexString()}
 function paintNeck(c,col){
-const trim=col==="#FFFFFF"?"#C9CFDB":shade(col,.78);
+const cc=new THREE.Color(col),dark=cc.getHSL({}).l<.25;
+const trim=col==="#FFFFFF"?"#C9CFDB":dark?"#"+cc.clone().lerp(new THREE.Color("#ffffff"),.3).getHexString():shade(col,.78);
 c.save();c.lineJoin="round";c.lineCap="round";
 if(S.neck==="v"){
-c.beginPath();c.moveTo(95,30);c.lineTo(150,84);c.lineTo(205,30);c.quadraticCurveTo(150,70,95,30);c.closePath();c.fillStyle=shade(col,.55);c.fill();
+c.beginPath();c.moveTo(95,30);c.lineTo(150,84);c.lineTo(205,30);c.quadraticCurveTo(150,70,95,30);c.closePath();c.fillStyle=dark?"#050506":shade(col,.55);c.fill();
 c.beginPath();c.moveTo(97,31);c.lineTo(150,84);c.lineTo(203,31);c.strokeStyle=trim;c.lineWidth=5;c.stroke();
 }else{
 c.beginPath();c.moveTo(96,31);c.quadraticCurveTo(150,71,204,31);c.strokeStyle=trim;c.lineWidth=5;c.stroke();
@@ -292,10 +346,10 @@ const isTee=S.p==="tee";$("teeOpts").hidden=!isTee;
 $("sizes").innerHTML="";SIZES.forEach((z,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=z;b.title=i?`+%${i*SIZE_STEP}`:"Taban fiyat";b.setAttribute("aria-pressed",S.size===z);b.onclick=()=>{S.size=z;ui()};$("sizes").appendChild(b)});
 $("necks").innerHTML="";for(const k in NECKS){const b=document.createElement("button");b.className="tab";b.textContent=NECKS[k][0]+(NECKS[k][1]?` (+%${NECKS[k][1]})`:"");b.setAttribute("aria-pressed",S.neck===k);b.onclick=()=>{S.neck=k;refresh()};$("necks").appendChild(b)}
 $("dropTxt").textContent=a.el?`${sn} yüz: ${a.name}. Değiştirmek için tıkla.`:`${sn} yüz için tasarımını seç ya da buraya sürükle`;
-$("artTools").hidden=!a.el;$("sz").value=a.sz;
+$("artTools").hidden=!a.el;$("sz").value=a.sz;dpiUI();
 const on=!!S.art.on.el,ar=!!S.art.arka.el,both=on&&ar;
 const sp=isTee?SIZES.indexOf(S.size)*SIZE_STEP:0,np=isTee?NECKS[S.neck][1]:0;
-$("price").textContent=(Math.round(p.price*(1+(sp+np)/100))+(both?SIDE_EXTRA:0))+" ₺";
+$("price").textContent=unitPrice()+" ₺";
 const parts=[];
 if(isTee){parts.push(`${S.size} beden${sp?` (+%${sp})`:""}`);parts.push(`${NECKS[S.neck][0]}${np?` (+%${np})`:""}`)}
 parts.push(both?`ön + arka baskı (+${SIDE_EXTRA} ₺)`:on?"ön baskı":ar?"arka baskı":"tasarım yüklenmedi");
@@ -303,6 +357,21 @@ const note=parts.join(", ");$("pnote").textContent=note.charAt(0).toUpperCase()+
 $("orderBtn").disabled=!(on||ar);
 view.setAttribute("aria-label",`${C[S.c][0]} ${isTee?NECKS[S.neck][0].toLowerCase()+" ":""}${p.n.toLowerCase()}, 3D önizleme, ${sn.toLowerCase()} yüz`+(on||ar?`. Tasarım: ${both?"ön ve arka":on?"ön":"arka"}`:""));
 }
+function dpiOf(side){
+const a=S.art[side];if(!a.el)return null;
+const box=P[S.p].m.box[side],r=placeArt(a,box),cm=CM[S.p][side];
+const wcm=r.w/box[2]*cm[0],hcm=r.h/box[3]*cm[1];
+return {dpi:Math.floor(a.el.naturalWidth/(wcm/2.54)),wcm,hcm,needW:Math.ceil(wcm/2.54*MIN_DPI),needH:Math.ceil(hcm/2.54*MIN_DPI)};
+}
+const cmf=n=>n.toFixed(1).replace(".",",");
+function dpiUI(){
+const q=dpiOf(S.side),el=$("dpi");if(!q){el.hidden=true;return}
+el.hidden=false;const ok=q.dpi>=MIN_DPI;el.className="dpi "+(ok?"ok":"bad");
+el.textContent=ok?`Baskı kalitesi uygun: ${q.dpi} DPI. Baskı ölçüsü ${cmf(q.wcm)} × ${cmf(q.hcm)} cm.`
+:`Çözünürlük düşük: ${q.dpi} DPI. En az ${MIN_DPI} DPI gerekli. Baskı boyutunu küçült ya da bu ölçü (${cmf(q.wcm)} × ${cmf(q.hcm)} cm) için en az ${q.needW} × ${q.needH} piksel bir PNG yükle.`;
+}
+function lowDpiSides(){return ["on","arka"].filter(s=>{const q=dpiOf(s);return q&&q.dpi<MIN_DPI})}
+function unitPrice(){const p=P[S.p],t=S.p==="tee",sp=t?SIZES.indexOf(S.size)*SIZE_STEP:0,np=t?NECKS[S.neck][1]:0,both=S.art.on.el&&S.art.arka.el;return Math.round(p.price*(1+(sp+np)/100))+(both?SIDE_EXTRA:0)}
 function refresh(){ui();paint()}
 
 // ---------- kamera ----------
@@ -357,8 +426,8 @@ function load(f){
 $("err").textContent="";
 if(!f)return;
 if(f.type!=="image/png"){$("err").textContent="Sadece PNG dosyası yükleyebilirsin.";return}
-if(f.size>20*1024*1024){$("err").textContent="Dosya 20 MB'tan büyük. Daha küçük bir PNG yükle.";return}
-const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{S.art[S.side]={el:img,name:f.name,sz:75,dx:0,dy:0};refresh()};img.onerror=()=>{$("err").textContent="Bu PNG açılamadı. Başka bir dosya dene."};img.src=r.result};r.readAsDataURL(f);
+if(f.size>MAX_UPLOAD){$("err").textContent="Dosya 50 MB'tan büyük. Daha küçük bir PNG yükle.";return}
+const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{S.art[S.side]={el:img,file:f,name:f.name,sz:75,dx:0,dy:0};refresh();const q=dpiOf(S.side);if(q&&q.dpi<MIN_DPI)$("err").textContent="Bu dosyanın çözünürlüğü baskı için düşük. Aşağıdaki uyarıya bak."};img.onerror=()=>{$("err").textContent="Bu PNG açılamadı. Başka bir dosya dene."};img.src=r.result};r.readAsDataURL(f);
 }
 $("file").onchange=e=>{load(e.target.files[0]);e.target.value=""};
 const d=$("drop");
@@ -367,11 +436,63 @@ d.ondragleave=()=>d.classList.remove("over");
 d.ondrop=e=>{e.preventDefault();d.classList.remove("over");load(e.dataTransfer.files[0])};
 document.querySelectorAll(".tab[data-p]").forEach(b=>b.onclick=()=>{S.p=b.dataset.p;refresh()});
 document.querySelectorAll(".sides button").forEach(b=>b.onclick=()=>setSide(b.dataset.s));
-$("sz").oninput=e=>{S.art[S.side].sz=+e.target.value;paint()};
+$("sz").oninput=e=>{S.art[S.side].sz=+e.target.value;paint();dpiUI()};
 document.querySelectorAll(".nudge button").forEach(b=>b.onclick=()=>{const [mx,my]=b.dataset.m.split(",").map(Number),a=S.art[S.side],st=P[S.p].m.box[S.side][2]*.04;a.dx+=mx*st;a.dy+=my*st;paint()});
 $("center").onclick=()=>{const a=S.art[S.side];a.dx=0;a.dy=0;paint()};
 $("remove").onclick=()=>{S.art[S.side]=blank();refresh()};
-$("orderBtn").onclick=()=>{$("err").textContent="Sipariş alma henüz açık değil. Bu bir önizleme sürümü."};
+// ---------- sipariş ----------
+function details(){
+const p=P[S.p],t=S.p==="tee",on=!!S.art.on.el,ar=!!S.art.arka.el;
+const r=[["Ürün",p.n],["Renk",C[S.c][0]]];
+if(t){r.push(["Beden",S.size],["Yaka",NECKS[S.neck][0]])}
+r.push(["Baskı",on&&ar?"Ön ve arka":on?"Sadece ön":"Sadece arka"]);
+for(const s of ["on","arka"]){const a=S.art[s];if(a.el){const q=dpiOf(s);r.push([s==="on"?"Ön tasarım":"Arka tasarım",`${a.name}, ${cmf(q.wcm)} × ${cmf(q.hcm)} cm, ${q.dpi} DPI`])}}
+return r;
+}
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function qty(){return Math.max(1,Math.min(500,parseInt($("oQty").value)||1))}
+function renderSum(){
+const u=unitPrice(),q=qty();
+$("sum").innerHTML=details().map(([k,v])=>`<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")+
+`<div><span>Birim fiyat</span><span>${u} ₺</span></div><div class="tot"><span>Toplam (${q} adet)</span><span>${u*q} ₺</span></div>`;
+}
+const bigFiles=()=>[S.art.on.file,S.art.arka.file].filter(Boolean).reduce((n,f)=>n+f.size,0)>MAX_BYTES-400*1024;
+$("orderBtn").onclick=()=>{
+$("err").textContent="";$("oErr").textContent="";
+const low=lowDpiSides();
+if(low.length){const n=low.map(s=>s==="on"?"ön":"arka").join(" ve ");$("err").textContent=`${n.charAt(0).toUpperCase()+n.slice(1)} yüzdeki tasarımın çözünürlüğü ${MIN_DPI} DPI'nin altında. Baskı boyutunu küçült ya da daha yüksek çözünürlüklü bir dosya yükle.`;if(!low.includes(S.side))setSide(low[0]);return}
+const big=bigFiles();$("linkBox").hidden=!big;$("oLink").required=big;
+renderSum();$("orderDlg").showModal()};
+$("oQty").oninput=renderSum;
+$("oCancel").onclick=()=>$("orderDlg").close();
+function dataUrlFile(u,name){const [h,b]=u.split(","),bin=atob(b),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new File([arr],name,{type:h.slice(5,h.indexOf(";"))})}
+function snapshots(){
+const out=[],pos=camera.position.clone(),tgt=controls.target.clone(),d=pos.distanceTo(tgt);
+guides=false;paint();
+for(const [s,az] of [["on",0],["arka",Math.PI]]){if(!S.art[s].el)continue;
+camera.position.set(tgt.x+Math.sin(az)*d,tgt.y+.3,tgt.z+Math.cos(az)*d);camera.lookAt(tgt);renderer.render(scene,camera);
+out.push(dataUrlFile(renderer.domElement.toDataURL("image/jpeg",.85),`onizleme-${s}.jpg`))}
+guides=true;camera.position.copy(pos);camera.lookAt(tgt);controls.update();paint();
+return out;
+}
+function setFiles(input,files){const dt=new DataTransfer();files.forEach(f=>dt.items.add(f));input.files=dt.files}
+$("orderForm").addEventListener("submit",e=>{
+$("oErr").textContent="";
+const prev=snapshots(),designs=[S.art.on.file,S.art.arka.file].filter(Boolean);
+const total=[...designs,...prev].reduce((n,f)=>n+f.size,0);
+if(!designs.length){e.preventDefault();$("oErr").textContent="Önce en az bir tasarım yükle.";return}
+const big=total>MAX_BYTES;
+if(big&&!$("oLink").value.trim()){e.preventDefault();$("linkBox").hidden=false;$("oLink").required=true;$("oErr").textContent="Dosyaların e-postayla gönderilemeyecek kadar büyük. Lütfen dosya bağlantısını ekle.";return}
+try{setFiles($("fOn"),!big&&S.art.on.file?[S.art.on.file]:[]);setFiles($("fArka"),!big&&S.art.arka.file?[S.art.arka.file]:[]);setFiles($("fPrev"),prev)}
+catch(err){e.preventDefault();$("oErr").textContent="Tarayıcın dosya göndermeyi desteklemiyor. Başka bir tarayıcıdan dene.";return}
+const u=unitPrice(),q=qty(),back=location.origin+location.pathname+"?siparis=tamam";
+const fields={_subject:`Yeni sipariş: ${q} adet ${P[S.p].n} (${$("oName").value.trim()})`,_template:"table",_next:back};
+for(const [k,v] of details())fields[k]=v;
+fields["Birim fiyat"]=u+" TL";fields["Toplam"]=(u*q)+" TL";
+$("oHidden").innerHTML="";for(const k in fields){const i=document.createElement("input");i.type="hidden";i.name=k;i.value=fields[k];$("oHidden").appendChild(i)}
+$("oSend").disabled=true;$("oSend").textContent="Gönderiliyor…";
+});
+if(new URLSearchParams(location.search).get("siparis")==="tamam"){const t=$("toast");t.textContent="Siparişin bize ulaştı. Ödeme ve onay için kısa süre içinde seninle iletişime geçeceğiz.";t.hidden=false;history.replaceState(null,"",location.pathname)}
 
 // ---------- başlat ----------
 function resize(){const w=view.clientWidth;if(!w)return;renderer.setSize(w,w,false);camera.aspect=1;camera.updateProjectionMatrix()}
