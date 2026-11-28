@@ -33,6 +33,9 @@ nav a:hover{color:var(--ink)}
 .row>label{font-weight:600;font-size:14px;color:var(--muted);min-width:78px}
 .tab{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font:600 14px Figtree,sans-serif;cursor:pointer}
 .tab[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--ink)}
+#cname{font-weight:600;font-size:14px;color:var(--muted);margin-left:4px}
 .row>label.drop{display:block;width:100%;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;font-weight:600;font-size:16px;color:var(--ink)}
 .drop.over,.drop:hover{border-color:var(--accent)}
 .drop small{display:block;color:var(--muted);font-weight:400;margin-top:4px;font-size:14px}
@@ -75,6 +78,7 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 <button class="tab" data-p="tee" aria-pressed="true">Tişört</button>
 <button class="tab" data-p="mug" aria-pressed="false">Kupa</button>
 <button class="tab" data-p="tote" aria-pressed="false">Çanta</button></div>
+<div class="row"><label>Renk</label><span id="cols" style="display:flex;gap:8px;flex-wrap:wrap"></span><span id="cname"></span></div>
 <div class="row" style="position:relative">
 <label class="drop" id="drop"><span id="dropTxt">Tasarımını seç ya da buraya sürükle</span><small>PNG, şeffaf arka plan önerilir, en fazla 20 MB</small><input type="file" id="file" accept="image/png"></label>
 <p class="err" id="err" role="alert"></p>
@@ -92,7 +96,7 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 <section id="nasil">
 <h2>Üç adımda siparişini ver</h2>
 <div class="steps">
-<div><h3>Ürünü seç</h3><p>Tişört, kupa, çanta ya da listedeki diğer ürünlerden birini seç.</p></div>
+<div><h3>Ürünü seç</h3><p>Tişört, kupa ya da çantayı seç, sonra rengini belirle.</p></div>
 <div><h3>Tasarımını yükle</h3><p>Hazır tasarımını PNG olarak yükle ve ürün üzerinde nasıl duracağını gör.</p></div>
 <div><h3>Biz basıp gönderelim</h3><p>Tasarımını basar, paketler ve kapına kadar göndeririz.</p></div>
 </div>
@@ -102,23 +106,26 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 </div>
 
 <script>
-const P={tee:{n:"Tişört",price:450,box:[100,85,100,120]},mug:{n:"Kupa",price:300,box:[80,90,110,120]},tote:{n:"Bez çanta",price:280,box:[85,120,130,130]}};
-const S={p:"tee",img:null,sz:75};
+const C={siyah:["Siyah","#1B1B1F"],beyaz:["Beyaz","#FFFFFF"],kirmizi:["Kırmızı","#D62828"],turuncu:["Turuncu","#F77F00"],mor:["Mor","#6A4C93"],kahve:["Kahverengi","#7B4B2A"]};
+const P={tee:{n:"Tişört",price:450,box:[100,85,100,120],c:["siyah","beyaz","kirmizi","turuncu","mor"]},mug:{n:"Kupa",price:300,box:[80,90,110,120],c:["siyah","beyaz"]},tote:{n:"Bez çanta",price:280,box:[85,120,130,130],c:["siyah","beyaz","kahve"]}};
+const S={p:"tee",c:"beyaz",img:null,sz:75};
 const $=id=>document.getElementById(id);
 function draw(){
-const p=P[S.p],o="fill='#FFFFFF' stroke='#8794B3' stroke-width='3'";
+const p=P[S.p];if(!p.c.includes(S.c))S.c="beyaz";const col=C[S.c][1],o=`fill='${col}' stroke='#8794B3' stroke-width='3'`;
 let shape="";
 if(S.p==="tee")shape=`<path d='M95 30 L55 50 L20 100 L55 120 L75 100 L75 270 L225 270 L225 100 L245 120 L280 100 L245 50 L205 30 Q150 70 95 30 Z' ${o} stroke-linejoin='round'/>`;
-if(S.p==="mug")shape=`<path d='M210 95 h28 a32 32 0 0 1 0 84 h-28' fill='none' stroke='#8794B3' stroke-width='14'/><rect x='60' y='60' width='150' height='180' rx='14' ${o}/>`;
-if(S.p==="tote")shape=`<path d='M105 95 C105 15 195 15 195 95' fill='none' stroke='#8794B3' stroke-width='10'/><rect x='55' y='95' width='190' height='180' rx='6' ${o}/>`;
+if(S.p==="mug")shape=`<path d='M210 95 h28 a32 32 0 0 1 0 84 h-28' fill='none' stroke='${col==="#FFFFFF"?"#8794B3":col}' stroke-width='14'/><rect x='60' y='60' width='150' height='180' rx='14' ${o}/>`;
+if(S.p==="tote")shape=`<path d='M105 95 C105 15 195 15 195 95' fill='none' stroke='${col==="#FFFFFF"?"#8794B3":col}' stroke-width='10'/><rect x='55' y='95' width='190' height='180' rx='6' ${o}/>`;
 const [x,y,w,h]=p.box,k=S.sz/100,bw=w*k,bh=h*k,bx=x+(w-bw)/2;
 const art=S.img?`<image href='${S.img}' x='${bx}' y='${y}' width='${bw}' height='${bh}' preserveAspectRatio='xMidYMin meet'/>`
 :`<rect x='${bx}' y='${y}' width='${bw}' height='${bh}' fill='none' stroke='#8794B3' stroke-dasharray='6 5' rx='6'/><text x='${x+w/2}' y='${y+bh/2+5}' text-anchor='middle' font-family='Figtree,sans-serif' font-size='13' fill='#8794B3'>Baskı alanı</text>`;
 $("stage").innerHTML=`<svg viewBox='0 0 300 300'>${shape}${art}</svg>`;
 document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.p));
 $("price").textContent=p.price+" ₺";
+$("cols").innerHTML="";p.c.forEach(k=>{const b=document.createElement("button");b.className="sw";b.style.background=C[k][1];b.setAttribute("aria-label",C[k][0]);b.title=C[k][0];b.setAttribute("aria-pressed",S.c===k);b.onclick=()=>{S.c=k;draw()};$("cols").appendChild(b)});
+$("cname").textContent=C[S.c][0];
 $("orderBtn").disabled=!S.img;
-$("stage").setAttribute("aria-label",p.n+" önizlemesi"+(S.img?", tasarım yüklendi":", tasarım bekleniyor"));
+$("stage").setAttribute("aria-label",C[S.c][0]+" "+p.n.toLowerCase()+" önizlemesi"+(S.img?", tasarım yüklendi":", tasarım bekleniyor"));
 }
 function load(f){
 $("err").textContent="";
@@ -135,7 +142,7 @@ d.ondrop=e=>{e.preventDefault();d.classList.remove("over");load(e.dataTransfer.f
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.p=b.dataset.p;draw()});
 $("sz").oninput=e=>{S.sz=+e.target.value;draw()};
 $("orderBtn").onclick=()=>{$("err").textContent="Sipariş alma henüz açık değil. Bu bir önizleme sürümü."};
-const CAT=[["Unisex tişört","Pamuklu, beyaz, S–3XL",450],["Seramik kupa","325 ml, bulaşık makinesinde yıkanır",300],["Bez çanta","Organik pamuk, uzun saplı",280],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",750],["Poster","A3 ve A2, mat kağıt",200],["Telefon kılıfı","Şeffaf, birçok model",320]];
+const CAT=[["Unisex tişört","Pamuklu, 5 renk, S–3XL",450],["Seramik kupa","325 ml, siyah ve beyaz",300],["Bez çanta","Organik pamuk, 3 renk",280],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",750],["Poster","A3 ve A2, mat kağıt",200],["Telefon kılıfı","Şeffaf, birçok model",320]];
 $("cat").innerHTML=CAT.map(c=>`<div class='it'><b>${c[0]}</b><span>${c[1]}</span><em>${c[2]} ₺</em></div>`).join("");
 draw();
 </script>
