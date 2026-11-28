@@ -55,6 +55,8 @@ nav a:hover{color:var(--ink)}
 .err{color:#C0392B;font-weight:600;font-size:14px;margin:0;width:100%}
 .err:empty{display:none}
 input[type=range]{flex:1;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .tab{padding:5px 11px;min-width:44px}
 .nudge{display:flex;gap:4px}
 .nudge button{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 15px Figtree,sans-serif;cursor:pointer}
 .order{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px dashed var(--line);padding-top:12px;font-weight:600}
@@ -101,6 +103,10 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 <button class="tab" data-p="mug" aria-pressed="false">Kupa</button>
 <button class="tab" data-p="tote" aria-pressed="false">Çanta</button></div>
 <div class="row"><label>Renk</label><span id="cols" style="display:flex;gap:8px;flex-wrap:wrap"></span><span id="cname"></span></div>
+<div id="teeOpts">
+<div class="row"><label>Beden</label><span id="sizes" class="chips" role="group" aria-label="Beden"></span></div>
+<div class="row"><label>Yaka</label><span id="necks" class="chips" role="group" aria-label="Yaka"></span></div>
+</div>
 <div class="row" style="position:relative">
 <label class="drop" id="drop"><span id="dropTxt"></span><small>PNG, şeffaf arka plan önerilir, en fazla 20 MB</small><input type="file" id="file" accept="image/png"></label>
 <p class="err" id="err" role="alert"></p>
@@ -141,7 +147,9 @@ const $=id=>document.getElementById(id);
 const C={siyah:["Siyah","#1B1B1F"],beyaz:["Beyaz","#FFFFFF"],kirmizi:["Kırmızı","#D62828"],turuncu:["Turuncu","#F77F00"],mor:["Mor","#6A4C93"],kahve:["Kahverengi","#7B4B2A"]};
 const SIDE_EXTRA=100;
 const blank=()=>({el:null,name:"",sz:75,dx:0,dy:0});
-const S={p:"tee",c:"beyaz",side:"on",art:{on:blank(),arka:blank()}};
+const SIZES=["XS","S","M","L","XL","XXL","XXXL"],SIZE_STEP=5;
+const NECKS={bisiklet:["Bisiklet yaka",0],v:["V yaka",10]};
+const S={p:"tee",c:"beyaz",side:"on",size:"M",neck:"bisiklet",art:{on:blank(),arka:blank()}};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- sahne ----------
@@ -178,6 +186,19 @@ return rect;
 }
 const fabric=(o={})=>new THREE.MeshStandardMaterial({roughness:.9,metalness:0,...o});
 
+function shade(col,f){const c=new THREE.Color(col);return "#"+(col==="#FFFFFF"?c.multiplyScalar(.86):c.multiplyScalar(f)).getHexString()}
+function paintNeck(c,col){
+const cc=new THREE.Color(col),dark=cc.getHSL({}).l<.25;
+const trim=col==="#FFFFFF"?"#C9CFDB":dark?"#"+cc.clone().lerp(new THREE.Color("#ffffff"),.3).getHexString():shade(col,.78);
+c.save();c.lineJoin="round";c.lineCap="round";
+if(S.neck==="v"){
+c.beginPath();c.moveTo(95,30);c.lineTo(150,84);c.lineTo(205,30);c.quadraticCurveTo(150,70,95,30);c.closePath();c.fillStyle=dark?"#050506":shade(col,.55);c.fill();
+c.beginPath();c.moveTo(97,31);c.lineTo(150,84);c.lineTo(203,31);c.strokeStyle=trim;c.lineWidth=5;c.stroke();
+}else{
+c.beginPath();c.moveTo(96,31);c.quadraticCurveTo(150,71,204,31);c.strokeStyle=trim;c.lineWidth=5;c.stroke();
+}
+c.restore();
+}
 // ---------- tişört ----------
 function buildTee(){
 const sh=new THREE.Shape(),Y=v=>300-v;
@@ -200,6 +221,7 @@ const s=1024/300,rects={};
 for(const [side,T] of [["on",F],["arka",B]]){
 const c=T.ctx;c.setTransform(1,0,0,1,0,0);c.fillStyle=col;c.fillRect(0,0,1024,1024);
 if(side==="arka"){c.setTransform(-s,0,0,s,1024,0)}else{c.setTransform(s,0,0,s,0,0)}
+if(side==="on")paintNeck(c,col);
 rects[side]=paintSide(c,side,box[side],1);T.t.needsUpdate=true;
 }
 mats[1].color.set(col);return rects;
@@ -263,17 +285,24 @@ rects=p.m.paint(C[S.c][1]);
 function ui(){
 const p=P[S.p];if(!p.c.includes(S.c))S.c="beyaz";
 const a=S.art[S.side],sn=S.side==="on"?"Ön":"Arka";
-document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.p));
+document.querySelectorAll(".tab[data-p]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.p));
 document.querySelectorAll(".sides button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.s===S.side);b.querySelector(".dot").hidden=!S.art[b.dataset.s].el});
 $("cols").innerHTML="";p.c.forEach(k=>{const b=document.createElement("button");b.className="sw";b.style.background=C[k][1];b.setAttribute("aria-label",C[k][0]);b.title=C[k][0];b.setAttribute("aria-pressed",S.c===k);b.onclick=()=>{S.c=k;ui();paint()};$("cols").appendChild(b)});
 $("cname").textContent=C[S.c][0];
+const isTee=S.p==="tee";$("teeOpts").hidden=!isTee;
+$("sizes").innerHTML="";SIZES.forEach((z,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=z;b.title=i?`+%${i*SIZE_STEP}`:"Taban fiyat";b.setAttribute("aria-pressed",S.size===z);b.onclick=()=>{S.size=z;ui()};$("sizes").appendChild(b)});
+$("necks").innerHTML="";for(const k in NECKS){const b=document.createElement("button");b.className="tab";b.textContent=NECKS[k][0]+(NECKS[k][1]?` (+%${NECKS[k][1]})`:"");b.setAttribute("aria-pressed",S.neck===k);b.onclick=()=>{S.neck=k;refresh()};$("necks").appendChild(b)}
 $("dropTxt").textContent=a.el?`${sn} yüz: ${a.name}. Değiştirmek için tıkla.`:`${sn} yüz için tasarımını seç ya da buraya sürükle`;
 $("artTools").hidden=!a.el;$("sz").value=a.sz;
 const on=!!S.art.on.el,ar=!!S.art.arka.el,both=on&&ar;
-$("price").textContent=(p.price+(both?SIDE_EXTRA:0))+" ₺";
-$("pnote").textContent=both?`Ön + arka baskı (+${SIDE_EXTRA} ₺)`:on?"Ön baskı":ar?"Arka baskı":"Tasarım yüklenmedi";
+const sp=isTee?SIZES.indexOf(S.size)*SIZE_STEP:0,np=isTee?NECKS[S.neck][1]:0;
+$("price").textContent=(Math.round(p.price*(1+(sp+np)/100))+(both?SIDE_EXTRA:0))+" ₺";
+const parts=[];
+if(isTee){parts.push(`${S.size} beden${sp?` (+%${sp})`:""}`);parts.push(`${NECKS[S.neck][0]}${np?` (+%${np})`:""}`)}
+parts.push(both?`ön + arka baskı (+${SIDE_EXTRA} ₺)`:on?"ön baskı":ar?"arka baskı":"tasarım yüklenmedi");
+const note=parts.join(", ");$("pnote").textContent=note.charAt(0).toUpperCase()+note.slice(1);
 $("orderBtn").disabled=!(on||ar);
-view.setAttribute("aria-label",`${C[S.c][0]} ${p.n.toLowerCase()}, 3D önizleme, ${sn.toLowerCase()} yüz`+(on||ar?`. Tasarım: ${both?"ön ve arka":on?"ön":"arka"}`:""));
+view.setAttribute("aria-label",`${C[S.c][0]} ${isTee?NECKS[S.neck][0].toLowerCase()+" ":""}${p.n.toLowerCase()}, 3D önizleme, ${sn.toLowerCase()} yüz`+(on||ar?`. Tasarım: ${both?"ön ve arka":on?"ön":"arka"}`:""));
 }
 function refresh(){ui();paint()}
 
@@ -337,7 +366,7 @@ const d=$("drop");
 d.ondragover=e=>{e.preventDefault();d.classList.add("over")};
 d.ondragleave=()=>d.classList.remove("over");
 d.ondrop=e=>{e.preventDefault();d.classList.remove("over");load(e.dataTransfer.files[0])};
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.p=b.dataset.p;refresh()});
+document.querySelectorAll(".tab[data-p]").forEach(b=>b.onclick=()=>{S.p=b.dataset.p;refresh()});
 document.querySelectorAll(".sides button").forEach(b=>b.onclick=()=>setSide(b.dataset.s));
 $("sz").oninput=e=>{S.art[S.side].sz=+e.target.value;paint()};
 document.querySelectorAll(".nudge button").forEach(b=>b.onclick=()=>{const [mx,my]=b.dataset.m.split(",").map(Number),a=S.art[S.side],st=P[S.p].m.box[S.side][2]*.04;a.dx+=mx*st;a.dy+=my*st;paint()});
@@ -359,7 +388,7 @@ refresh();
 window.__3dok=true;
 </script>
 <script>
-const CAT=[["Unisex tişört","Pamuklu, 5 renk, ön ve arka baskı",450],["Seramik kupa","325 ml, siyah ve beyaz, iki yüze baskı",300],["Bez çanta","Organik pamuk, 3 renk, iki yüze baskı",280],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",750],["Poster","A3 ve A2, mat kağıt",200],["Telefon kılıfı","Şeffaf, birçok model",320]];
+const CAT=[["Unisex tişört","Pamuklu, 5 renk, XS–XXXL, bisiklet ya da V yaka",450],["Seramik kupa","325 ml, siyah ve beyaz, iki yüze baskı",300],["Bez çanta","Organik pamuk, 3 renk, iki yüze baskı",280],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",750],["Poster","A3 ve A2, mat kağıt",200],["Telefon kılıfı","Şeffaf, birçok model",320]];
 document.getElementById("cat").innerHTML=CAT.map(c=>`<div class='it'><b>${c[0]}</b><span>${c[1]}</span><em>${c[2]} ₺</em></div>`).join("");
 </script>
 </body>
