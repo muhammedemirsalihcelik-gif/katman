@@ -214,8 +214,8 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(32,1,0.1,100);
 camera.position.set(0,0.3,7.2);
 scene.add(camera);
-scene.add(new THREE.HemisphereLight(0xffffff,0x8a94aa,1.5));
-const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(2.5,3,2);camera.add(key);
+scene.add(new THREE.HemisphereLight(0xffffff,0xe8e4de,1.8));
+const key=new THREE.DirectionalLight(0xffffff,1.4);key.position.set(2.5,3,2);camera.add(key);
 
 // ---------- yardımcılar ----------
 function canvasTex(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return {c,ctx:c.getContext("2d"),t}}
@@ -323,15 +323,16 @@ hit(i){if(i.object!==mesh)return null;const mi=i.face.materialIndex;if(mi!==4&&m
 }
 
 const P={
-tee:{n:"Tişört",price:450,c:["siyah","beyaz","kirmizi","turuncu","mor"],m:buildTee()},
-mug:{n:"Kupa",price:300,c:["siyah","beyaz"],m:buildMug()},
+tee:{n:"Tişört",price:450,c:["siyah","beyaz","kirmizi","turuncu","mor","kahve"],hex:{siyah:"#1C1C1C",kirmizi:"#FF0000",mor:"#8E4585",kahve:"#704214"},m:buildTee()},
+mug:{n:"Kupa",price:300,c:["siyah","beyaz"],hex:{siyah:"#1C1C1C"},m:buildMug()},
 tote:{n:"Bez çanta",price:280,c:["siyah","beyaz","kahve"],m:buildTote()}};
 for(const k in P)scene.add(P[k].m.obj);
 
 let rects={};
+const hexOf=(k,p=S.p)=>(P[p].hex&&P[p].hex[k])||C[k][1];
 function paint(){
 const p=P[S.p];for(const k in P)P[k].m.obj.visible=k===S.p;
-rects=p.m.paint(C[S.c][1]);
+rects=p.m.paint(hexOf(S.c));
 }
 
 // ---------- arayüz ----------
@@ -340,7 +341,7 @@ const p=P[S.p];if(!p.c.includes(S.c))S.c="beyaz";
 const a=S.art[S.side],sn=S.side==="on"?"Ön":"Arka";
 document.querySelectorAll(".tab[data-p]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.p));
 document.querySelectorAll(".sides button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.s===S.side);b.querySelector(".dot").hidden=!S.art[b.dataset.s].el});
-$("cols").innerHTML="";p.c.forEach(k=>{const b=document.createElement("button");b.className="sw";b.style.background=C[k][1];b.setAttribute("aria-label",C[k][0]);b.title=C[k][0];b.setAttribute("aria-pressed",S.c===k);b.onclick=()=>{S.c=k;ui();paint()};$("cols").appendChild(b)});
+$("cols").innerHTML="";p.c.forEach(k=>{const b=document.createElement("button");b.className="sw";b.style.background=hexOf(k);b.setAttribute("aria-label",C[k][0]);b.title=C[k][0];b.setAttribute("aria-pressed",S.c===k);b.onclick=()=>{S.c=k;ui();paint()};$("cols").appendChild(b)});
 $("cname").textContent=C[S.c][0];
 const isTee=S.p==="tee";$("teeOpts").hidden=!isTee;
 $("sizes").innerHTML="";SIZES.forEach((z,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=z;b.title=i?`+%${i*SIZE_STEP}`:"Taban fiyat";b.setAttribute("aria-pressed",S.size===z);b.onclick=()=>{S.size=z;ui()};$("sizes").appendChild(b)});
@@ -508,7 +509,7 @@ refresh();
 window.__3dok=true;
 </script>
 <script>
-const CAT=[["Unisex tişört","Pamuklu, 5 renk, XS–XXXL, bisiklet ya da V yaka",450],["Seramik kupa","325 ml, siyah ve beyaz, iki yüze baskı",300],["Bez çanta","Organik pamuk, 3 renk, iki yüze baskı",280],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",750],["Poster","A3 ve A2, mat kağıt",200],["Telefon kılıfı","Şeffaf, birçok model",320]];
+const CAT=[["Unisex tişört","Pamuklu, 6 renk, XS–XXXL, bisiklet ya da V yaka",450],["Seramik kupa","325 ml, siyah ve beyaz, iki yüze baskı",300],["Bez çanta","Organik pamuk, 3 renk, iki yüze baskı",280],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",750],["Poster","A3 ve A2, mat kağıt",200],["Telefon kılıfı","Şeffaf, birçok model",320]];
 document.getElementById("cat").innerHTML=CAT.map(c=>`<div class='it'><b>${c[0]}</b><span>${c[1]}</span><em>${c[2]} ₺</em></div>`).join("");
 </script>
 </body>
