@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Katman – Tasarımını yükle, biz basıp gönderelim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6FB;--panel:#FFFFFF;--ink:#14213D;--muted:#55627F;--line:#D5DCEA;--accent:#FFB703;--on-accent:#14213D;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1730;--panel:#17224A;--ink:#EEF2FB;--muted:#9AA7C7;--line:#2A3659;--accent:#FFC53D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1730;--panel:#17224A;--ink:#EEF2FB;--muted:#9AA7C7;--line:#2A3659;--accent:#FFC53D;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font:800 22px "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.logo i{display:inline-block;width:14px;height:14px;background:var(--accent);border-radius:3px;margin-right:8px;box-shadow:5px 5px 0 var(--ink)}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-weight:600}
+nav a:hover{color:var(--ink)}
+.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:13px 20px;font:700 16px Figtree,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;padding:4px 0;color:var(--muted);font:600 14px Figtree,sans-serif;text-decoration:underline;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:28px 0 56px}
+.hero h1{font-size:clamp(36px,6vw,64px);font-weight:800;letter-spacing:-.03em}
+.hero p{color:var(--muted);font-size:18px;max-width:46ch;margin:16px 0 24px}
+.studio{background:var(--panel);border:2px solid var(--ink);border-radius:18px;padding:18px;box-shadow:8px 8px 0 var(--ink)}
+.stage{position:relative;background:var(--bg);border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:46px 8px 10px;user-select:none;-webkit-user-select:none}
+#view3d{width:100%;max-width:420px;aspect-ratio:1/1;touch-action:none;cursor:grab;position:relative}
+#view3d.over-art{cursor:move}
+#view3d.dragging{cursor:grabbing}
+#view3d canvas{display:block;width:100%!important;height:100%!important}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:600;font-size:14px;text-align:center;padding:20px}
+.sides{position:absolute;top:10px;left:10px;display:flex;gap:4px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:3px;z-index:2}
+.sides button{border:0;background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13px Figtree,sans-serif;cursor:pointer}
+.sides button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.sides button .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+.hint{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.row>label{font-weight:600;font-size:14px;color:var(--muted);min-width:78px}
+.tab{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font:600 14px Figtree,sans-serif;cursor:pointer}
+.tab[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--ink)}
+#cname{font-weight:600;font-size:14px;color:var(--muted);margin-left:4px}
+.row>label.drop{display:block;width:100%;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;font-weight:600;font-size:16px;color:var(--ink)}
+.drop.over,.drop:hover{border-color:var(--accent)}
+.drop small{display:block;color:var(--muted);font-weight:400;margin-top:4px;font-size:14px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.err{color:#C0392B;font-weight:600;font-size:14px;margin:0;width:100%}
+.err:empty{display:none}
+input[type=range]{flex:1;accent-color:var(--accent)}
+.nudge{display:flex;gap:4px}
+.nudge button{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 15px Figtree,sans-serif;cursor:pointer}
+.order{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px dashed var(--line);padding-top:12px;font-weight:600}
+.order b{font:800 24px "Bricolage Grotesque",sans-serif;display:block}
+.order small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+section{padding:48px 0;border-top:2px solid var(--line)}
+section h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;margin-bottom:22px}
+.it{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.it b{font:700 20px "Bricolage Grotesque",sans-serif}
+.it span{color:var(--muted)}
+.it em{font-style:normal;font-weight:700;grid-row:1/3;grid-column:2;align-self:center}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:s}
+.steps div{counter-increment:s}
+.steps div::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:800 18px "Bricolage Grotesque",sans-serif;margin-bottom:12px}
+.steps h3{font-size:22px;margin-bottom:6px}
+.steps p{margin:0;color:var(--muted)}
+footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px solid var(--line)}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr}nav a:not(.keep){display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><i></i>Katman</div><nav><a href="#urunler">Ürünler</a><a href="#nasil">Nasıl çalışır</a><a class="keep" href="#studyo">Tasarım yükle</a></nav></header>
+
+<div class="hero" id="studyo">
+<div>
+<h1>Tasarımını yükle, biz basıp kapına getirelim.</h1>
+<p>Hazır tasarımını PNG olarak gönder, ürünü ve rengini seç. Önüne, arkasına ya da iki yüzüne birden basarız.</p>
+<a class="btn" href="#urunler">Ürünlere göz at</a>
+</div>
+
+<div class="studio" aria-label="Tasarım yükleme">
+<div class="stage" id="stage">
+<div id="view3d" role="img" aria-label="Ürünün 3D önizlemesi"><div class="loading" id="loading">3D önizleme yükleniyor…</div></div>
+<div class="sides" role="group" aria-label="Baskı yüzü">
+<button data-s="on" aria-pressed="true">Ön<span class="dot" hidden></span></button>
+<button data-s="arka" aria-pressed="false">Arka<span class="dot" hidden></span></button>
+</div>
+<p class="hint" id="hint">Ürünü çevirmek için sürükle. Tasarımı taşımak için üstünden tutup kaydır.</p>
+</div>
+<div class="row"><label>Ürün</label>
+<button class="tab" data-p="tee" aria-pressed="true">Tişört</button>
+<button class="tab" data-p="mug" aria-pressed="false">Kupa</button>
+<button class="tab" data-p="tote" aria-pressed="false">Çanta</button></div>
+<div class="row"><label>Renk</label><span id="cols" style="display:flex;gap:8px;flex-wrap:wrap"></span><span id="cname"></span></div>
+<div class="row" style="position:relative">
+<label class="drop" id="drop"><span id="dropTxt"></span><small>PNG, şeffaf arka plan önerilir, en fazla 20 MB</small><input type="file" id="file" accept="image/png"></label>
+<p class="err" id="err" role="alert"></p>
+</div>
+<div id="artTools" hidden>
+<div class="row"><label for="sz">Baskı boyutu</label><input type="range" id="sz" min="30" max="100" value="75"></div>
+<div class="row"><label>Konum</label><span class="nudge" role="group" aria-label="Tasarımı kaydır"><button data-m="-1,0" aria-label="Sola">←</button><button data-m="0,-1" aria-label="Yukarı">↑</button><button data-m="0,1" aria-label="Aşağı">↓</button><button data-m="1,0" aria-label="Sağa">→</button></span><button class="link" id="center">Ortala</button><button class="link" id="remove">Kaldır</button></div>
+</div>
+<div class="order"><span>Fiyat<b id="price">0 ₺</b><small id="pnote"></small></span><button class="btn" id="orderBtn" disabled>Sipariş ver</button></div>
+</div>
+</div>
+
+<section id="urunler">
+<h2>Basabildiğimiz ürünler</h2>
+<div id="cat"></div>
+</section>
+
+<section id="nasil">
+<h2>Üç adımda siparişini ver</h2>
+<div class="steps">
+<div><h3>Ürünü seç</h3><p>Tişört, kupa ya da çantayı seç, sonra rengini belirle.</p></div>
+<div><h3>Tasarımını yerleştir</h3><p>PNG dosyanı ön ya da arka yüze yükle. Ürünü 3D olarak çevir, tasarımı sürükleyerek yerine koy.</p></div>
+<div><h3>Biz basıp gönderelim</h3><p>Tasarımını basar, paketler ve kapına kadar göndeririz.</p></div>
+</div>
+</section>
+
+<footer>Katman bir örnek tasarımdır. Gösterilen fiyatlar yer tutucudur.</footer>
+</div>
+
+<script>
+setTimeout(()=>{if(!window.__3dok){const l=document.getElementById("loading");if(l)l.textContent="3D önizleme yüklenemedi. Bağlantını kontrol edip sayfayı yenile."}},12000);
+</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+
+const $=id=>document.getElementById(id);
+const C={siyah:["Siyah","#1B1B1F"],beyaz:["Beyaz","#FFFFFF"],kirmizi:["Kırmızı","#D62828"],turuncu:["Turuncu","#F77F00"],mor:["Mor","#6A4C93"],kahve:["Kahverengi","#7B4B2A"]};
+const SIDE_EXTRA=100;
+const blank=()=>({el:null,name:"",sz:75,dx:0,dy:0});
+const S={p:"tee",c:"beyaz",side:"on",art:{on:blank(),arka:blank()}};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- sahne ----------
+const view=$("view3d");
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,0.1,100);
+camera.position.set(0,0.4,9);
+scene.add(camera);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a94aa,1.5));
+const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(2.5,3,2);camera.add(key);
+
+// ---------- yardımcılar ----------
+function canvasTex(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return {c,ctx:c.getContext("2d"),t}}
+function placeArt(a,box){
+const [x,y,w,h]=box,k=a.sz/100,bw=w*k,bh=h*k,mx=(w-bw)/2;
+a.dx=Math.max(-mx,Math.min(mx,a.dx));a.dy=Math.max(0,Math.min(h-bh,a.dy));
+const bx=x+mx+a.dx,by=y+a.dy,ir=a.el.width/a.el.height;
+let dw=bw,dh=bw/ir;if(dh>bh){dh=bh;dw=bh*ir}
+return {x:bx+(bw-dw)/2,y:by,w:dw,h:dh};
+}
+function paintSide(ctx,side,box,unit){
+const a=S.art[side],light=S.c==="beyaz",line=light?"rgba(135,148,179,.9)":"rgba(255,255,255,.55)";
+let rect=null;
+if(a.el){rect=placeArt(a,box);ctx.drawImage(a.el,rect.x,rect.y,rect.w,rect.h)}
+if(side===S.side||!a.el){
+ctx.save();ctx.setLineDash([6*unit,5*unit]);ctx.lineWidth=1.5*unit;ctx.strokeStyle=line;ctx.globalAlpha=a.el?.5:1;
+ctx.strokeRect(box[0],box[1],box[2],box[3]);ctx.restore();
+if(!a.el&&side===S.side){ctx.fillStyle=line;ctx.font=`600 ${12*unit}px Figtree, sans-serif`;ctx.textAlign="center";ctx.fillText(side==="on"?"Ön baskı alanı":"Arka baskı alanı",box[0]+box[2]/2,box[1]+box[3]/2)}
+}
+return rect;
+}
+const fabric=(o={})=>new THREE.MeshStandardMaterial({roughness:.9,metalness:0,...o});
+
+// ---------- tişört ----------
+function buildTee(){
+const sh=new THREE.Shape(),Y=v=>300-v;
+sh.moveTo(95,Y(30));sh.lineTo(55,Y(50));sh.lineTo(20,Y(100));sh.lineTo(55,Y(120));sh.lineTo(75,Y(100));sh.lineTo(75,Y(270));
+sh.lineTo(225,Y(270));sh.lineTo(225,Y(100));sh.lineTo(245,Y(120));sh.lineTo(280,Y(100));sh.lineTo(245,Y(50));sh.lineTo(205,Y(30));
+sh.quadraticCurveTo(150,Y(70),95,Y(30));
+const geo=new THREE.ExtrudeGeometry(sh,{depth:24,bevelEnabled:true,bevelThickness:9,bevelSize:6,bevelSegments:5,curveSegments:24});
+const g0=geo.groups[0],half=g0.count/2;
+geo.groups=[{start:g0.start,count:half,materialIndex:2},{start:g0.start+half,count:half,materialIndex:0},{...geo.groups[1],materialIndex:1}];
+geo.translate(-150,-150,-12);
+const F=canvasTex(1024,1024),B=canvasTex(1024,1024);
+for(const T of [F,B]){T.t.repeat.set(1/300,1/300)}
+const mats=[fabric({map:F.t}),fabric(),fabric({map:B.t})];
+const mesh=new THREE.Mesh(geo,mats);mesh.scale.setScalar(.0105);
+const g=new THREE.Group();g.add(mesh);
+const box={on:[100,85,100,130],arka:[95,65,110,160]};
+return {obj:g,mesh,box,
+paint(col){
+const s=1024/300,rects={};
+for(const [side,T] of [["on",F],["arka",B]]){
+const c=T.ctx;c.setTransform(1,0,0,1,0,0);c.fillStyle=col;c.fillRect(0,0,1024,1024);
+if(side==="arka"){c.setTransform(-s,0,0,s,1024,0)}else{c.setTransform(s,0,0,s,0,0)}
+rects[side]=paintSide(c,side,box[side],1);T.t.needsUpdate=true;
+}
+mats[1].color.set(col);return rects;
+},
+hit(i){const u=i.uv.x,v=i.uv.y,mi=i.face.materialIndex;if(mi===0)return{side:"on",x:u,y:300-v};if(mi===2)return{side:"arka",x:300-u,y:300-v};return null}};
+}
+
+// ---------- kupa ----------
+function buildMug(){
+const W=1536,H=540,T=canvasTex(W,H);
+const body=new THREE.CylinderGeometry(1,1,2.2,96,1,false,Math.PI/2);
+const mats=[new THREE.MeshStandardMaterial({map:T.t,roughness:.35}),new THREE.MeshStandardMaterial({roughness:.5}),new THREE.MeshStandardMaterial({roughness:.5})];
+const mesh=new THREE.Mesh(body,mats);
+const hm=new THREE.MeshStandardMaterial({roughness:.35});
+const handle=new THREE.Mesh(new THREE.TorusGeometry(.6,.13,20,48,Math.PI),hm);handle.rotation.z=-Math.PI/2;handle.position.x=1.0;
+const g=new THREE.Group();g.add(mesh,handle);g.scale.setScalar(1.05);
+const box={on:[952,70,400,400],arka:[184,70,400,400]};
+return {obj:g,mesh,box,
+paint(col){
+const c=T.ctx;c.setTransform(1,0,0,1,0,0);c.fillStyle=col;c.fillRect(0,0,W,H);
+const rects={on:paintSide(c,"on",box.on,3.2),arka:paintSide(c,"arka",box.arka,3.2)};T.t.needsUpdate=true;
+const dk=new THREE.Color(col).multiplyScalar(col==="#FFFFFF"?.82:.7);mats[1].color.copy(dk);mats[2].color.set(col);hm.color.set(col);
+return rects;
+},
+hit(i){if(i.object!==mesh||i.face.materialIndex!==0)return null;const x=i.uv.x*W,y=(1-i.uv.y)*H;return{side:i.uv.x>.5?"on":"arka",x,y}}};
+}
+
+// ---------- çanta ----------
+function buildTote(){
+const W=460,H=500,F=canvasTex(W,H),B=canvasTex(W,H);
+const side=fabric();
+const mats=[side,side,side,side,fabric({map:F.t}),fabric({map:B.t})];
+const mesh=new THREE.Mesh(new THREE.BoxGeometry(2.3,2.5,.16,1,1,1),mats);
+const hm=fabric();
+const g=new THREE.Group();g.add(mesh);
+for(const z of [.05,-.05]){const h=new THREE.Mesh(new THREE.TorusGeometry(.55,.05,12,40,Math.PI),hm);h.position.set(0,1.25,z);g.add(h)}
+g.position.y=-.3;
+const box={on:[80,90,300,300],arka:[80,90,300,300]};
+return {obj:g,mesh,box,
+paint(col){
+const rects={};
+for(const [s,T] of [["on",F],["arka",B]]){const c=T.ctx;c.setTransform(1,0,0,1,0,0);c.fillStyle=col;c.fillRect(0,0,W,H);rects[s]=paintSide(c,s,box[s],1.6);T.t.needsUpdate=true}
+side.color.set(col);hm.color.set(col);return rects;
+},
+hit(i){if(i.object!==mesh)return null;const mi=i.face.materialIndex;if(mi!==4&&mi!==5)return null;return{side:mi===4?"on":"arka",x:i.uv.x*W,y:(1-i.uv.y)*H}}};
+}
+
+const P={
+tee:{n:"Tişört",price:450,c:["siyah","beyaz","kirmizi","turuncu","mor"],m:buildTee()},
+mug:{n:"Kupa",price:300,c:["siyah","beyaz"],m:buildMug()},
+tote:{n:"Bez çanta",price:280,c:["siyah","beyaz","kahve"],m:buildTote()}};
+for(const k in P)scene.add(P[k].m.obj);
+
+let rects={};
+function paint(){
+const p=P[S.p];for(const k in P)P[k].m.obj.visible=k===S.p;
+rects=p.m.paint(C[S.c][1]);
+}
+
+// ---------- arayüz ----------
+function ui(){
+const p=P[S.p];if(!p.c.includes(S.c))S.c="beyaz";
+const a=S.art[S.side],sn=S.side==="on"?"Ön":"Arka";
+document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.p));
+document.querySelectorAll(".sides button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.s===S.side);b.querySelector(".dot").hidden=!S.art[b.dataset.s].el});
+$("cols").innerHTML="";p.c.forEach(k=>{const b=document.createElement("button");b.className="sw";b.style.background=C[k][1];b.setAttribute("aria-label",C[k][0]);b.title=C[k][0];b.setAttribute("aria-pressed",S.c===k);b.onclick=()=>{S.c=k;ui();paint()};$("cols").appendChild(b)});
+$("cname").textContent=C[S.c][0];
+$("dropTxt").textContent=a.el?`${sn} yüz: ${a.name}. Değiştirmek için tıkla.`:`${sn} yüz için tasarımını seç ya da buraya sürükle`;
+$("artTools").hidden=!a.el;$("sz").value=a.sz;
+const on=!!S.art.on.el,ar=!!S.art.arka.el,both=on&&ar;
+$("price").textContent=(p.price+(both?SIDE_EXTRA:0))+" ₺";
+$("pnote").textContent=both?`Ön + arka baskı (+${SIDE_EXTRA} ₺)`:on?"Ön baskı":ar?"Arka baskı":"Tasarım yüklenmedi";
+$("orderBtn").disabled=!(on||ar);
+view.setAttribute("aria-label",`${C[S.c][0]} ${p.n.toLowerCase()}, 3D önizleme, ${sn.toLowerCase()} yüz`+(on||ar?`. Tasarım: ${both?"ön ve arka":on?"ön":"arka"}`:""));
+}
+function refresh(){ui();paint()}
+
+// ---------- kamera ----------
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.enablePan=false;controls.minDistance=6;controls.maxDistance=13;
+controls.minPolarAngle=Math.PI*.28;controls.maxPolarAngle=Math.PI*.72;
+let tween=null;
+function setSide(s,turn=true){
+if(S.side!==s){S.side=s;refresh()}
+if(turn){tween=s==="on"?0:Math.PI;if(reduce){rotateTo(tween,1);tween=null}}
+}
+function rotateTo(target,f){
+let d=target-controls.getAzimuthalAngle();d=Math.atan2(Math.sin(d),Math.cos(d));
+const off=camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0,1,0),d*f);
+camera.position.copy(controls.target).add(off);controls.update();return Math.abs(d);
+}
+controls.addEventListener("change",()=>{
+if(tween!==null)return;
+const s=Math.abs(controls.getAzimuthalAngle())>Math.PI/2?"arka":"on";
+if(s!==S.side){S.side=s;refresh()}
+});
+
+// ---------- tasarımı sürükleme ----------
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function pick(e){
+const r=renderer.domElement.getBoundingClientRect();
+ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ray.setFromCamera(ndc,camera);
+const m=P[S.p].m,hits=ray.intersectObject(m.obj,true);
+for(const i of hits){const h=m.hit(i);if(h)return h;if(i.object===m.mesh)return null}
+return null;
+}
+const inside=(h)=>{const r=rects[h.side];return r&&h.x>=r.x&&h.x<=r.x+r.w&&h.y>=r.y&&h.y<=r.y+r.h};
+let drag=null;
+view.addEventListener("pointerdown",e=>{
+const h=pick(e);if(!h||!inside(h))return;
+e.stopPropagation();e.preventDefault();
+if(h.side!==S.side){S.side=h.side;ui()}
+const a=S.art[h.side];drag={side:h.side,x:h.x,y:h.y,dx:a.dx,dy:a.dy,id:e.pointerId};
+controls.enabled=false;view.classList.add("dragging");
+},true);
+window.addEventListener("pointermove",e=>{
+if(!drag){const h=pick(e);view.classList.toggle("over-art",!!(h&&inside(h)));return}
+const h=pick(e);if(!h||h.side!==drag.side)return;
+const a=S.art[drag.side];a.dx=drag.dx+(h.x-drag.x);a.dy=drag.dy+(h.y-drag.y);paint();
+});
+const endDrag=()=>{if(!drag)return;drag=null;controls.enabled=true;view.classList.remove("dragging")};
+window.addEventListener("pointerup",endDrag);window.addEventListener("pointercancel",endDrag);
+
+// ---------- kontroller ----------
+function load(f){
+$("err").textContent="";
+if(!f)return;
+if(f.type!=="image/png"){$("err").textContent="Sadece PNG dosyası yükleyebilirsin.";return}
+if(f.size>20*1024*1024){$("err").textContent="Dosya 20 MB'tan büyük. Daha küçük bir PNG yükle.";return}
+const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{S.art[S.side]={el:img,name:f.name,sz:75,dx:0,dy:0};refresh()};img.onerror=()=>{$("err").textContent="Bu PNG açılamadı. Başka bir dosya dene."};img.src=r.result};r.readAsDataURL(f);
+}
+$("file").onchange=e=>{load(e.target.files[0]);e.target.value=""};
+const d=$("drop");
+d.ondragover=e=>{e.preventDefault();d.classList.add("over")};
+d.ondragleave=()=>d.classList.remove("over");
+d.ondrop=e=>{e.preventDefault();d.classList.remove("over");load(e.dataTransfer.files[0])};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.p=b.dataset.p;refresh()});
+document.querySelectorAll(".sides button").forEach(b=>b.onclick=()=>setSide(b.dataset.s));
+$("sz").oninput=e=>{S.art[S.side].sz=+e.target.value;paint()};
+document.querySelectorAll(".nudge button").forEach(b=>b.onclick=()=>{const [mx,my]=b.dataset.m.split(",").map(Number),a=S.art[S.side],st=P[S.p].m.box[S.side][2]*.04;a.dx+=mx*st;a.dy+=my*st;paint()});
+$("center").onclick=()=>{const a=S.art[S.side];a.dx=0;a.dy=0;paint()};
+$("remove").onclick=()=>{S.art[S.side]=blank();refresh()};
+$("orderBtn").onclick=()=>{$("err").textContent="Sipariş alma henüz açık değil. Bu bir önizleme sürümü."};
+
+// ---------- başlat ----------
+function resize(){const w=view.clientWidth;if(!w)return;renderer.setSize(w,w,false);camera.aspect=1;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(view);
+$("loading").remove();view.appendChild(renderer.domElement);resize();
+renderer.setAnimationLoop(()=>{
+if(tween!==null&&!drag){if(rotateTo(tween,.14)<.004)tween=null}
+controls.update();renderer.render(scene,camera);
+});
+refresh();
+window.__3dok=true;
+</script>
+<script>
+const CAT=[["Unisex tişört","Pamuklu, 5 renk, ön ve arka baskı",450],["Seramik kupa","325 ml, siyah ve beyaz, iki yüze baskı",300],["Bez çanta","Organik pamuk, 3 renk, iki yüze baskı",280],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",750],["Poster","A3 ve A2, mat kağıt",200],["Telefon kılıfı","Şeffaf, birçok model",320]];
+document.getElementById("cat").innerHTML=CAT.map(c=>`<div class='it'><b>${c[0]}</b><span>${c[1]}</span><em>${c[2]} ₺</em></div>`).join("");
+</script>
+</body>
+</html>
