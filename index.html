@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Katman – Kendi ürününü tasarla, biz basıp gönderelim</title>
+<title>Katman – Tasarımını yükle, biz basıp gönderelim</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,6 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1730;--panel:#17224A;--ink:#EEF2FB;--muted:#9AA7C7;--line:#2A3659;--accent:#FFC53D;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0F1730;--panel:#17224A;--ink:#EEF2FB;--muted:#9AA7C7;--line:#2A3659;--accent:#FFC53D;color-scheme:dark}
 *,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Figtree,system-ui,sans-serif}
 h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;line-height:1.08;margin:0}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
@@ -22,6 +21,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:18p
 nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-weight:600}
 nav a:hover{color:var(--ink)}
 .btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:13px 20px;font:700 16px Figtree,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:28px 0 56px}
 .hero h1{font-size:clamp(36px,6vw,64px);font-weight:800;letter-spacing:-.03em}
@@ -30,18 +30,22 @@ nav a:hover{color:var(--ink)}
 .stage{background:var(--bg);border-radius:12px;display:flex;justify-content:center}
 .stage svg{width:100%;max-width:340px;height:auto}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.row label{font-weight:600;font-size:14px;color:var(--muted);min-width:78px}
+.row>label{font-weight:600;font-size:14px;color:var(--muted);min-width:78px}
 .tab{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font:600 14px Figtree,sans-serif;cursor:pointer}
 .tab[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
-.sw[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--ink)}
-input[type=text],input[type=number]{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);font:600 16px Figtree,sans-serif}
+.row>label.drop{display:block;width:100%;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;font-weight:600;font-size:16px;color:var(--ink)}
+.drop.over,.drop:hover{border-color:var(--accent)}
+.drop small{display:block;color:var(--muted);font-weight:400;margin-top:4px;font-size:14px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.err{color:#C0392B;font-weight:600;font-size:14px;margin:0;width:100%}
+.err:empty{display:none}
 input[type=range]{flex:1;accent-color:var(--accent)}
-.profit{margin-top:14px;display:flex;justify-content:space-between;gap:10px;border-top:2px dashed var(--line);padding-top:12px;font-weight:600}
-.profit b{font:800 22px "Bricolage Grotesque",sans-serif}
+.order{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px dashed var(--line);padding-top:12px;font-weight:600}
+.order b{font:800 24px "Bricolage Grotesque",sans-serif;display:block}
 section{padding:48px 0;border-top:2px solid var(--line)}
 section h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;margin-bottom:22px}
-.list a,.list div.it{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.it{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
 .it b{font:700 20px "Bricolage Grotesque",sans-serif}
 .it span{color:var(--muted)}
 .it em{font-style:normal;font-weight:700;grid-row:1/3;grid-column:2;align-self:center}
@@ -52,45 +56,45 @@ section h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;
 .steps p{margin:0;color:var(--muted)}
 footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px solid var(--line)}
 @media (max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr}nav a:not(.keep){display:none}}
-@media (prefers-reduced-motion:no-preference){.stage svg path,.stage svg rect{transition:fill .25s}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo"><i></i>Katman</div><nav><a href="#urunler">Ürünler</a><a href="#nasil">Nasıl çalışır</a><a class="keep" href="#studyo">Giriş yap</a></nav></header>
+<header><div class="logo"><i></i>Katman</div><nav><a href="#urunler">Ürünler</a><a href="#nasil">Nasıl çalışır</a><a class="keep" href="#studyo">Tasarım yükle</a></nav></header>
 
 <div class="hero" id="studyo">
 <div>
-<h1>Tasarla, sat. Basımı ve kargoyu biz yapalım.</h1>
-<p>Stok tutmadan kendi tişört, kupa ve çanta markanı kur. Ürün sadece biri sipariş verdiğinde basılır ve müşteriye gönderilir.</p>
+<h1>Tasarımını yükle, biz basıp kapına getirelim.</h1>
+<p>Hazır tasarımını PNG olarak gönder, ürünü seç. Basımı ve kargoyu biz hallederiz.</p>
 <a class="btn" href="#urunler">Ürünlere göz at</a>
 </div>
 
-<div class="studio" aria-label="Ürün tasarım stüdyosu">
+<div class="studio" aria-label="Tasarım yükleme">
 <div class="stage" id="stage" role="img" aria-label="Ürün önizlemesi"></div>
 <div class="row"><label>Ürün</label>
 <button class="tab" data-p="tee" aria-pressed="true">Tişört</button>
 <button class="tab" data-p="mug" aria-pressed="false">Kupa</button>
 <button class="tab" data-p="tote" aria-pressed="false">Çanta</button></div>
-<div class="row"><label>Renk</label><span id="gcols"></span></div>
-<div class="row"><label for="txt">Yazı</label><div style="flex:1"><input type="text" id="txt" value="Kahve önce" maxlength="22"></div></div>
-<div class="row"><label>Yazı rengi</label><span id="tcols"></span><label for="sz" style="min-width:auto;margin-left:6px">Boyut</label><input type="range" id="sz" min="16" max="44" value="30"></div>
-<div class="row"><label for="price">Satış fiyatı</label><div style="flex:1"><input type="number" id="price" value="450" min="0" step="10"></div></div>
-<div class="profit"><span>Üretim maliyeti <b id="cost">0 ₺</b></span><span>Kazancın <b id="gain">0 ₺</b></span></div>
+<div class="row" style="position:relative">
+<label class="drop" id="drop"><span id="dropTxt">Tasarımını seç ya da buraya sürükle</span><small>PNG, şeffaf arka plan önerilir, en fazla 20 MB</small><input type="file" id="file" accept="image/png"></label>
+<p class="err" id="err" role="alert"></p>
+</div>
+<div class="row"><label for="sz">Baskı boyutu</label><input type="range" id="sz" min="40" max="100" value="75"></div>
+<div class="order"><span>Fiyat<b id="price">0 ₺</b></span><button class="btn" id="orderBtn" disabled>Sipariş ver</button></div>
 </div>
 </div>
 
 <section id="urunler">
 <h2>Basabildiğimiz ürünler</h2>
-<div class="list" id="cat"></div>
+<div id="cat"></div>
 </section>
 
 <section id="nasil">
-<h2>Üç adımda satışa başla</h2>
+<h2>Üç adımda siparişini ver</h2>
 <div class="steps">
-<div><h3>Tasarla</h3><p>Görselini ya da yazını yükle, ürünün üzerinde canlı gör.</p></div>
-<div><h3>Mağazana bağla</h3><p>Shopify veya Etsy mağazana ürünü tek tıkla gönder.</p></div>
-<div><h3>Biz basıp yollayalım</h3><p>Sipariş gelince üretir, paketler ve müşterine göndeririz. Sen sadece kazancı görürsün.</p></div>
+<div><h3>Ürünü seç</h3><p>Tişört, kupa, çanta ya da listedeki diğer ürünlerden birini seç.</p></div>
+<div><h3>Tasarımını yükle</h3><p>Hazır tasarımını PNG olarak yükle ve ürün üzerinde nasıl duracağını gör.</p></div>
+<div><h3>Biz basıp gönderelim</h3><p>Tasarımını basar, paketler ve kapına kadar göndeririz.</p></div>
 </div>
 </section>
 
@@ -98,29 +102,41 @@ footer{padding:28px 0 36px;color:var(--muted);font-size:14px;border-top:2px soli
 </div>
 
 <script>
-const P={tee:{n:"Tişört",cost:210,x:150,y:170},mug:{n:"Kupa",cost:140,x:140,y:150},tote:{n:"Bez çanta",cost:120,x:150,y:195}};
-const GC=["#FFFFFF","#14213D","#E63946","#2A9D8F","#F4A261","#CBD5E1"];
-const TC=["#FFFFFF","#14213D","#FFB703"];
-const S={p:"tee",g:GC[1],t:TC[0],sz:30};
+const P={tee:{n:"Tişört",price:450,box:[100,85,100,120]},mug:{n:"Kupa",price:300,box:[80,90,110,120]},tote:{n:"Bez çanta",price:280,box:[85,120,130,130]}};
+const S={p:"tee",img:null,sz:75};
 const $=id=>document.getElementById(id);
-function sw(box,arr,key){box.innerHTML="";arr.forEach(c=>{const b=document.createElement("button");b.className="sw";b.style.background=c;b.setAttribute("aria-label","Renk "+c);b.setAttribute("aria-pressed",S[key]===c);b.onclick=()=>{S[key]=c;draw()};box.appendChild(b)})}
-function esc(s){return s.replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]))}
 function draw(){
-const p=P[S.p],o="stroke='#8794B3' stroke-width='3'";
+const p=P[S.p],o="fill='#FFFFFF' stroke='#8794B3' stroke-width='3'";
 let shape="";
-if(S.p==="tee")shape=`<path d='M95 30 L55 50 L20 100 L55 120 L75 100 L75 270 L225 270 L225 100 L245 120 L280 100 L245 50 L205 30 Q150 70 95 30 Z' fill='${S.g}' ${o} stroke-linejoin='round'/>`;
-if(S.p==="mug")shape=`<path d='M210 95 h28 a32 32 0 0 1 0 84 h-28' fill='none' stroke='${S.g}' stroke-width='16'/><path d='M210 95 h28 a32 32 0 0 1 0 84 h-28' fill='none' ${o} stroke-width='1' opacity='.5'/><rect x='60' y='60' width='150' height='180' rx='14' fill='${S.g}' ${o}/>`;
-if(S.p==="tote")shape=`<path d='M105 95 C105 15 195 15 195 95' fill='none' stroke='${S.g}' stroke-width='12'/><path d='M105 95 C105 15 195 15 195 95' fill='none' ${o} stroke-width='1' opacity='.5'/><rect x='55' y='95' width='190' height='180' rx='6' fill='${S.g}' ${o}/>`;
-$("stage").innerHTML=`<svg viewBox='0 0 300 300'>${shape}<text x='${p.x}' y='${p.y}' text-anchor='middle' font-family='Bricolage Grotesque,sans-serif' font-weight='800' font-size='${S.sz}' fill='${S.t}'>${esc($("txt").value)}</text></svg>`;
+if(S.p==="tee")shape=`<path d='M95 30 L55 50 L20 100 L55 120 L75 100 L75 270 L225 270 L225 100 L245 120 L280 100 L245 50 L205 30 Q150 70 95 30 Z' ${o} stroke-linejoin='round'/>`;
+if(S.p==="mug")shape=`<path d='M210 95 h28 a32 32 0 0 1 0 84 h-28' fill='none' stroke='#8794B3' stroke-width='14'/><rect x='60' y='60' width='150' height='180' rx='14' ${o}/>`;
+if(S.p==="tote")shape=`<path d='M105 95 C105 15 195 15 195 95' fill='none' stroke='#8794B3' stroke-width='10'/><rect x='55' y='95' width='190' height='180' rx='6' ${o}/>`;
+const [x,y,w,h]=p.box,k=S.sz/100,bw=w*k,bh=h*k,bx=x+(w-bw)/2;
+const art=S.img?`<image href='${S.img}' x='${bx}' y='${y}' width='${bw}' height='${bh}' preserveAspectRatio='xMidYMin meet'/>`
+:`<rect x='${bx}' y='${y}' width='${bw}' height='${bh}' fill='none' stroke='#8794B3' stroke-dasharray='6 5' rx='6'/><text x='${x+w/2}' y='${y+bh/2+5}' text-anchor='middle' font-family='Figtree,sans-serif' font-size='13' fill='#8794B3'>Baskı alanı</text>`;
+$("stage").innerHTML=`<svg viewBox='0 0 300 300'>${shape}${art}</svg>`;
 document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.p));
-sw($("gcols"),GC,"g");sw($("tcols"),TC,"t");
-const pr=+$("price").value||0;$("cost").textContent=p.cost+" ₺";$("gain").textContent=(pr-p.cost)+" ₺";
-$("stage").setAttribute("aria-label",p.n+" önizlemesi: "+$("txt").value);
+$("price").textContent=p.price+" ₺";
+$("orderBtn").disabled=!S.img;
+$("stage").setAttribute("aria-label",p.n+" önizlemesi"+(S.img?", tasarım yüklendi":", tasarım bekleniyor"));
 }
+function load(f){
+$("err").textContent="";
+if(!f)return;
+if(f.type!=="image/png"){$("err").textContent="Sadece PNG dosyası yükleyebilirsin.";return}
+if(f.size>20*1024*1024){$("err").textContent="Dosya 20 MB'tan büyük. Daha küçük bir PNG yükle.";return}
+const r=new FileReader();r.onload=()=>{S.img=r.result;$("dropTxt").textContent=f.name+" yüklendi. Değiştirmek için tıkla.";draw()};r.readAsDataURL(f);
+}
+$("file").onchange=e=>load(e.target.files[0]);
+const d=$("drop");
+d.ondragover=e=>{e.preventDefault();d.classList.add("over")};
+d.ondragleave=()=>d.classList.remove("over");
+d.ondrop=e=>{e.preventDefault();d.classList.remove("over");load(e.dataTransfer.files[0])};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.p=b.dataset.p;draw()});
-$("txt").oninput=draw;$("price").oninput=draw;$("sz").oninput=e=>{S.sz=+e.target.value;draw()};
-const CAT=[["Unisex tişört","Pamuklu, 6 renk, S–3XL",210],["Seramik kupa","325 ml, bulaşık makinesinde yıkanır",140],["Bez çanta","Organik pamuk, uzun saplı",120],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",390],["Poster","A3 ve A2, mat kağıt",95],["Telefon kılıfı","Şeffaf, birçok model",160]];
-$("cat").innerHTML=CAT.map(c=>`<div class='it'><b>${c[0]}</b><span>${c[1]}</span><em>${c[2]} ₺’den</em></div>`).join("");
+$("sz").oninput=e=>{S.sz=+e.target.value;draw()};
+$("orderBtn").onclick=()=>{$("err").textContent="Sipariş alma henüz açık değil. Bu bir önizleme sürümü."};
+const CAT=[["Unisex tişört","Pamuklu, beyaz, S–3XL",450],["Seramik kupa","325 ml, bulaşık makinesinde yıkanır",300],["Bez çanta","Organik pamuk, uzun saplı",280],["Kapüşonlu sweatshirt","Fleece iç, kanguru cep",750],["Poster","A3 ve A2, mat kağıt",200],["Telefon kılıfı","Şeffaf, birçok model",320]];
+$("cat").innerHTML=CAT.map(c=>`<div class='it'><b>${c[0]}</b><span>${c[1]}</span><em>${c[2]} ₺</em></div>`).join("");
 draw();
 </script>
 </body>
